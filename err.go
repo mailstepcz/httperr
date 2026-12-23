@@ -89,6 +89,12 @@ func HTTPStatus(err error) int {
 	return http.StatusInternalServerError
 }
 
+// ErrorCode returns the code the client gets in the error response, such as INVALID_FOREIGN_KEY: the code of a
+// grpcerr.ErrorCoder in the chain, or the one a gRPC status from another service carries; "" when there is none.
+func ErrorCode(err error) string {
+	return string(grpcerr.ErrorCodeOf(err))
+}
+
 var (
 	statusCache = otter.Must(&otter.Options[error, int]{
 		MaximumSize:      5_000,

@@ -39,3 +39,14 @@ client — which would otherwise fall through to 500.
 
 `context.DeadlineExceeded` is deliberately **not** treated as a cancellation and
 still yields 500; a timeout is a real signal worth reporting.
+
+## Error code
+
+`ErrorCode` returns the machine-readable code the REST client gets next to the message, such as
+`INVALID_FOREIGN_KEY` (`rest.WriteError` writes it as `code` in the error body). It resolves the code like
+`grpcerr.ErrorCodeOf`, as a `string`, so a REST package needs only `httperr`:
+
+1. The code of the first `grpcerr.ErrorCoder` in the chain — an error of the REST service itself.
+2. The code a gRPC status in the chain carries in its `google.rpc.ErrorInfo` detail — an error received from a
+   gRPC service.
+3. Otherwise `""`.
